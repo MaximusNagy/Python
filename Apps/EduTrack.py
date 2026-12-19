@@ -51,6 +51,7 @@ def add_student(months):
 
             with open("Students.json", "w") as file:
                 json.dump(students, file, indent=4)
+            print("\nAdd successfully ✅")
             break
         else:
             print("Student name cannot be empty!")
@@ -87,12 +88,13 @@ def grades():
     
     while True:
         name = input("Enter student's full name: ").strip().title()
+
         if name:
             if choice == 1 :
                 if name in students:
                     student_data = students[name]
                     while True:
-                        month = input("Enter month for results: ").capitalize().strip()
+                        month = input("Enter month for results: ").strip().capitalize()
                         if month not in months():
                             print("Choose between: ")
                             for i in months():
@@ -107,6 +109,7 @@ def grades():
                     
                 else:
                     print("Student not found!")
+                    return
             
             elif choice == 2 :
                 if name in students:
@@ -169,7 +172,8 @@ def grades():
                                 print("enter yes or no (y,n)")
                                 continue
                         while True:
-                            assignment = input(f"Did he submit Assignment {i}? \n").strip().lower()
+                            assignment = input(f"Did he submit Assignment {i}?").strip().lower()
+                            print()
 
                             if assignment in ("yes", "y"):
                                 lessons_data["assignment"] = "✅"
@@ -188,6 +192,7 @@ def grades():
                     print("Student not found!")
                     return
                 break
+        
         else:
             print("Student name cannot be empty!")
             continue
