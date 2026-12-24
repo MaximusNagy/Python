@@ -5,7 +5,8 @@ def menu():
     print("1. Add new student")
     print("2. Show data for student")
     print("3. Show all students")
-    print("4. Exit\n")
+    print("4. Search student")
+    print("5. Exit\n")
 
 def months():
     months = [
@@ -27,15 +28,14 @@ def add_student(months):
             except json.JSONDecodeError:
                 print("Students.json contains invalid JSON!")
                 return
-
-            if name_student in students:
-                print("Student already exists!")
-                return
-
-            student_data = {}
+            
+            student_data = {
+                "name": name_student
+            }
+            roll_number = str(len(students)+1)
+            
 
             for month in months:
-
                 student_data[month]={
                     "grade_month":0
                     }
@@ -47,7 +47,7 @@ def add_student(months):
                         "assignment": "❌"
                     }
 
-            students[name_student] = student_data
+            students[roll_number] = student_data
 
             with open("Students.json", "w") as file:
                 json.dump(students, file, indent=4)
@@ -57,6 +57,20 @@ def add_student(months):
             print("Student name cannot be empty!")
             continue
     
+def loop(student_data):
+            for month in months():
+                    month_data = student_data[month]
+
+                    print(f"======= {month} =======")
+                    print(f"Month grade: {month_data['grade_month']}")
+
+                    for i in range(1, 5):
+                        lesson = month_data[f"Lesson {i}"]
+
+                        print(f"Grade lesson: {lesson['grade_lesson']}")
+                        print(f"Attendance: {lesson['attendance']}")
+                        print(f"Assignment: {lesson['assignment']}\n")
+
 def grades():
     try:
         with open("Students.json", "r") as file:
@@ -64,7 +78,7 @@ def grades():
     except FileNotFoundError:#if don't exist file
         print("Students file doesn't exist!")
         return
-    except json.JSONDecodeError:
+    except json.JSONDecodeError:# if file has error
         print("Students.json contains invalid JSON!")
         return
         
@@ -87,12 +101,16 @@ def grades():
             break
     
     while True:
-        name = input("Enter student's full name: ").strip().title()
+        try:
+            student_id = int(input("Enter the student ID: "))
+        except ValueError:
+            print("Numbers oly")
+            return
 
-        if name:
+        if student_id <= len(students) and student_id != 0:
             if choice == 1 :
-                if name in students:
-                    student_data = students[name]
+                if str(student_id) in students:
+                    student_data = students[str(student_id)]
                     while True:
                         month = input("Enter month for results: ").strip().capitalize()
                         if month not in months():
@@ -112,8 +130,8 @@ def grades():
                     return
             
             elif choice == 2 :
-                if name in students:
-                    student_data = students[name]
+                if str(student_id) in students:
+                    student_data = students[str(student_id)]
 
                     while True:
                         month = input("Enter month for results: ").capitalize().strip()
@@ -194,9 +212,9 @@ def grades():
                 break
         
         else:
-            print("Student name cannot be empty!")
+            print(f"Student ID cannot be higher than {len(students)} or zero!")
             continue
-                
+           
 def all_students():
         try:
             with open("Students.json", "r") as file:
@@ -209,10 +227,51 @@ def all_students():
             print("Students.json contains invalid JSON!")
             return
         if students:
-            for i, name in enumerate(students.keys(), start=1):
-                print(f"{i}. {name}")
+            for roll_number, student in students.items():
+                print(f"{roll_number}. {student['name']}")
         else:
             print("No students found!")
+
+def search_student():
+    try:
+        with open("Students.json", "r") as file:
+            students = json.load(file)
+    except FileNotFoundError:#if don't exist file
+        print("Students file doesn't exist!")
+        return
+    except json.JSONDecodeError:# if file has error
+        print("Students.json contains invalid JSON!")
+        return
+    
+    choose = input("Do want search with ID or name: ").strip().lower()
+    if choose == "id":
+        try:
+            student_id = int(input("Enter the student ID: "))
+        except ValueError:
+            print("Numbers oly")
+            return
+        
+        student_data = students.get(str(student_id))
+        if student_data is None:
+            print("We don't have this id")
+            return
+        
+        loop(student_data)
+        
+        
+    elif choose == "name":
+        student_name = input("Enter student name: ").strip().title()
+
+        found = False
+        for student_id, student_data in students.items():
+            if student_data['name'] == student_name:
+                found = True
+                print(f"\nStudent ID: {student_id}")
+                print(f"Student Name: {student_data['name']}")
+                
+                loop(student_data)
+        if not found:
+            print("Name not found! ")
 
 def main():
     while True:
@@ -232,14 +291,18 @@ def main():
             grades()
 
         elif choose == 3:
-            all_students()
-        
+            all_students()    
+
         elif choose == 4:
-            print("good bye 👋🏼")
+            search_student()
+
+        elif choose == 5:
+            print("Good bye 👋🏼")
             break
+
         else:
             print("choose between (1-4)")
             continue
-        
+     
 if __name__ == "__main__":
     main()
